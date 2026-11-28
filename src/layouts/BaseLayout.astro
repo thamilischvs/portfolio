@@ -1,0 +1,243 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/observatory.css';
+import CosmosCanvas from '../components/CosmosCanvas';
+import { DEFAULT_ERA, PROFILE } from '../data/portfolio';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${PROFILE.name} — Sistemas & Engenharia Web`,
+  description = PROFILE.heroLead,
+} = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<!doctype html>
+<html lang="pt-BR" data-era={DEFAULT_ERA}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
+    <ClientRouter />
+
+    <!-- Editorial Serif, Clean Sans & Astronomical Telemetry Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash on initial load and across Astro View Transitions -->
+    <script is:inline>
+      (function () {
+        function resolveEra() {
+          try {
+            var saved = localStorage.getItem('thamilis-portfolio-era');
+            if (saved === 'red' || saved === 'ttpd' || saved === 'midnights') {
+              return saved;
+            }
+          } catch (e) {}
+          return 'red';
+        }
+
+        document.documentElement.setAttribute('data-era', resolveEra());
+
+        document.addEventListener('astro:before-swap', function (ev) {
+          var era = resolveEra();
+          ev.newDocument.documentElement.setAttribute('data-era', era);
+        });
+      })();
+    </script>
+  </head>
+
+  <body>
+    <!-- Editorial Observatory Preloader (persists as dismissed across internal View Transitions) -->
+    <div
+      id="page-loader"
+      class="page-loader"
+      role="status"
+      aria-label="Carregando portfólio"
+      transition:persist="page-loader"
+    >
+      <div class="loader-inner">
+        <div class="loader-astrolabe" aria-hidden="true">
+          <svg class="loader-svg" viewBox="0 0 112 112" fill="none">
+            <circle cx="56" cy="56" r="48" class="loader-ring-bg"></circle>
+            <circle
+              id="loader-ring-progress"
+              cx="56"
+              cy="56"
+              r="48"
+              class="loader-ring-progress"
+            ></circle>
+            <g class="loader-orbit-ring">
+              <ellipse
+                cx="56"
+                cy="56"
+                rx="38"
+                ry="19"
+                stroke="var(--rule-strong)"
+                stroke-width="0.8"
+              ></ellipse>
+              <circle cx="94" cy="56" r="2.4" fill="var(--accent-2)"></circle>
+            </g>
+          </svg>
+          <span id="loader-percent" class="loader-percent">00%</span>
+        </div>
+
+        <div class="loader-brand">
+          <div class="loader-name">Thamilis <em>Chaves</em></div>
+          <div id="loader-era-label" class="loader-meta">Sistemas · Engenharia Web</div>
+        </div>
+
+        <div class="loader-bar-track" aria-hidden="true">
+          <div id="loader-bar-fill" class="loader-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistent Three.js WebGL Space Scene across page transitions -->
+    <div transition:persist="cosmos-webgl">
+      <CosmosCanvas client:load />
+    </div>
+    <div class="cosmos-grain" aria-hidden="true" transition:persist="cosmos-grain"></div>
+    <div class="scroll-progress-track no-print" aria-hidden="true">
+      <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+    </div>
+
+    <div class="page-shell">
+      <slot />
+    </div>
+
+    <script is:inline>
+      (function () {
+        if (window.__portfolioLoaderRan) return;
+        window.__portfolioLoaderRan = true;
+
+        var loader = document.getElementById('page-loader');
+        var ring = document.getElementById('loader-ring-progress');
+        var pctEl = document.getElementById('loader-percent');
+        var bar = document.getElementById('loader-bar-fill');
+        var eraLabel = document.getElementById('loader-era-label');
+
+        if (!loader) return;
+
+        var reduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          loader.classList.add('is-done');
+          loader.setAttribute('aria-hidden', 'true');
+          return;
+        }
+
+        var eraMap = {
+          red: '13°10′N · ERA I · RED',
+          ttpd: '13°04′E · ERA II · TTPD',
+          midnights: '00°13′S · ERA III · MIDNIGHTS',
+        };
+        var activeEra = document.documentElement.getAttribute('data-era') || 'red';
+        if (eraLabel && eraMap[activeEra]) {
+          eraLabel.textContent = eraMap[activeEra];
+        }
+
+        var circumference = 2 * Math.PI * 48;
+        var duration = 950;
+        var startTime = performance.now();
+        var windowLoaded = document.readyState === 'complete';
+
+        window.addEventListener(
+          'load',
+          function () {
+            windowLoaded = true;
+          },
+          { once: true }
+        );
+
+        function renderProgress(now) {
+          var elapsed = now - startTime;
+          var raw = Math.min(elapsed / duration, 1);
+          var eased = 1 - Math.pow(1 - raw, 3);
+          var cap = windowLoaded ? 1 : 0.92;
+          var value = Math.min(eased, cap);
+          var percent = Math.round(value * 100);
+
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - value));
+          }
+          if (bar) {
+            bar.style.width = percent + '%';
+          }
+          if (pctEl) {
+            pctEl.textContent = (percent < 10 ? '0' : '') + percent + '%';
+          }
+
+          if (value < 1) {
+            requestAnimationFrame(renderProgress);
+          } else {
+            setTimeout(function () {
+              loader.classList.add('is-done');
+              loader.setAttribute('aria-hidden', 'true');
+            }, 140);
+          }
+        }
+
+        requestAnimationFrame(renderProgress);
+      })();
+    </script>
+
+    <script is:inline>
+      (function () {
+        function initReveal() {
+          var elements = document.querySelectorAll('.reveal');
+          if (!('IntersectionObserver' in window) || !elements.length) {
+            elements.forEach(function (el) {
+              el.classList.add('is-visible');
+            });
+            return;
+          }
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+          );
+          elements.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        document.addEventListener('astro:page-load', initReveal);
+
+        function updateScrollProgress() {
+          var bar = document.getElementById('scroll-progress-bar');
+          if (!bar) return;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(window.scrollY / docHeight, 0), 1) : 0;
+          bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        }
+
+        if (!window.__portfolioProgressBound) {
+          window.__portfolioProgressBound = true;
+          window.addEventListener('scroll', updateScrollProgress, { passive: true });
+          window.addEventListener('resize', updateScrollProgress, { passive: true });
+        }
+        document.addEventListener('astro:page-load', updateScrollProgress);
+      })();
+    </script>
+  </body>
+</html>

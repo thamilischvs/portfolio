@@ -1,0 +1,15 @@
+# Build & framework output
+dist/
+.astro/
+node_modules/
+
+# Logs
+npm-debug.log*
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db

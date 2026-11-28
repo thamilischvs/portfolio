@@ -1,23 +1,28 @@
-# 💻 Portfólio & Currículo — Thamilis Chaves
+# Thamilis Chaves — Portfólio Editorial & Observatório WebGL
 
-Site pessoal e currículo interativo desenvolvido para apresentar minha trajetória acadêmica e profissional na área de Tecnologia da Informação, Sistemas e Desenvolvimento.
+Portfólio pessoal desenvolvido com **Astro**, **React Islands**, **TypeScript**, **Three.js (WebGL + shaders GLSL)** e **CSS autoral** — unindo estética de observatório astronômico a três atmosferas sutis inspiradas em Eras.
 
-## 👩‍💻 Sobre Mim
-- **Nome:** Thamilis Chaves (20 anos)
-- **Formação:** Gestão da Tecnologia da Informação — **Fatec Itu**
-- **Atuação Atual:** Aprendiz de TI (Área de Sistemas) — **Imbera Refrigerações**
-- **Principais Habilidades:** Python, Desenvolvimento Web (HTML, CSS, JS, React, Tailwind CSS), Automações e Sistemas Corporativos.
+## Arquitetura & Stack
+- **Framework:** Astro 5 + React 18 Islands + TypeScript (`strict`)
+- **Gráficos 3D / Espaço:** Three.js com shader GLSL de nebulosa FBM, campo estelar 3D com paralaxe e anel orbital reativo ao scroll e cursor
+- **Design System:** CSS autoral (`src/styles/observatory.css`) com *design tokens* por tema e tipografia editorial (*Cormorant Garamond* + *Plus Jakarta Sans* + *JetBrains Mono*)
+- **Atmosferas / Eras:**
+  1. **I. Red** *(padrão)* — Supernova escura (carmim profundo e âmbar estelar)
+  2. **II. TTPD** — The Manuscript claro (papel arquivístico e tinta sépia)
+  3. **III. Midnights** — Deep Cosmos escuro (índigo astronômico e prata estelar)
 
-## ✨ Funcionalidades do Site
-- **Seletor de Paletas Dinâmico:** Alternância entre 4 paletas elegantes (*Midnights*, *1989 Sky*, *Folklore* e *Red Horizon*).
-- **Terminal Python Interativo:** Simulação do arquivo `thamilis_profile.py` na seção principal.
-- **Filtro de Projetos:** Visualização rápida dos projetos Web e Python (incluindo integração direta com o repositório [`hello-kitty`](https://github.com/thamilischvs/hello-kitty)).
-- **Modo Currículo em PDF (`@media print`):** Botão para imprimir ou salvar o currículo diretamente em PDF formatado.
+## Executar localmente
+```bash
+npm install
+npm run dev
+```
 
-## 🚀 Como visualizar ou publicar
-1. **Abertura imediata (Zero configuração):** Basta dar dois cliques no arquivo `index.html` para abrir em qualquer navegador, ou subir direto no **GitHub Pages**.
-2. **Ambiente de Desenvolvimento (Vite + Node.js):**
-   ```bash
-   npm install
-   npm run dev
-   ```
+## Build & Verificação
+```bash
+npm run build
+npm run preview
+```
+
+## Deploy (GitHub Pages)
+O workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) realiza o build e publicação automática no GitHub Pages a cada push na branch `main`.
+*(No repositório GitHub, basta configurar `Settings → Pages → Source: GitHub Actions`.)*

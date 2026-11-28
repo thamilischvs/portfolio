@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EraSwitcher from '../../components/EraSwitcher';
+import CasePreview from '../../components/CasePreview';
+import CommandPalette from '../../components/CommandPalette';
+import EraColophon from '../../components/EraColophon';
+import { PROFILE, PROJECTS, type ProjectItem } from '../../data/portfolio';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project, index) => {
+    const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
+    const next = PROJECTS[(index + 1) % PROJECTS.length];
+    return {
+      params: { slug: project.slug },
+      props: { project, prev, next },
+    };
+  });
+}
+
+interface Props {
+  project: ProjectItem;
+  prev: ProjectItem;
+  next: ProjectItem;
+}
+
+const { project, prev, next } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const currentYear = new Date().getFullYear();
+---
+
+<BaseLayout
+  title={`${project.shortName} · Estudo de Caso — ${PROFILE.name}`}
+  description={project.description}
+>
+  <!-- Editorial Top Header -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href={baseUrl} class="brand-mark">
+        <img
+          src={PROFILE.avatar}
+          alt={PROFILE.name}
+          width="38"
+          height="38"
+          class="brand-avatar"
+        />
+        <div>
+          <div class="brand-name">{PROFILE.name}</div>
+          <div class="brand-meta">Sistemas @ Imbera · Fatec Itu</div>
+        </div>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href={`${baseUrl}#projetos`} class="nav-link is-active">Projetos</a>
+        <a href={`${baseUrl}#trajetoria`} class="nav-link">Trajetória</a>
+        <a href={`${baseUrl}#competencias`} class="nav-link">Competências</a>
+        <a href={`${baseUrl}#contato`} class="nav-link">Contato</a>
+      </nav>
+
+      <EraSwitcher client:load />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Case Study Hero -->
+    <section class="case-hero">
+      <a href={`${baseUrl}#projetos`} class="back-link">
+        ← Voltar para Projetos
+      </a>
+
+      <div class="plate plate--marked case-header-plate">
+        <div class="case-meta-strip">
+          <div class="project-index-group">
+            <span class="project-index">{project.index}</span>
+            <span class="project-category">{project.categoryLabel}</span>
+          </div>
+          <span class="project-date">{project.date}</span>
+        </div>
+
+        <h1 class="case-title" transition:name={`project-title-${project.id}`}>
+          {project.title}
+        </h1>
+        <p class="project-subtitle">{project.stackSummary}</p>
+        <p class="case-lead">{project.description}</p>
+
+        <div class="hero-actions no-print" style="margin-top: 1.75rem;">
+          <a href={project.liveUrl} target="_blank" rel="noreferrer" class="btn btn-primary">
+            Abrir projeto ao vivo ↗
+          </a>
+          <a href={project.repoUrl} target="_blank" rel="noreferrer" class="btn btn-outline">
+            Ver código no GitHub ↗
+          </a>
+        </div>
+
+        <div class="case-specs">
+          <div>
+            <div class="fact-label">Papel</div>
+            <div class="fact-value">{project.role}</div>
+          </div>
+          <div>
+            <div class="fact-label">Publicação</div>
+            <div class="fact-value">{project.liveDomain}</div>
+          </div>
+          <div>
+            <div class="fact-label">Stack</div>
+            <div class="tag-list" style="margin-top: 0.45rem;">
+              {project.tech.map((tech) => <span class="tag">{tech}</span>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Context & Challenge -->
+    <section class="case-section reveal">
+      <div class="case-two-col">
+        <article class="plate case-block">
+          <div class="section-kicker">Contexto</div>
+          <h2 class="case-block-title">Objetivo do projeto</h2>
+          <p class="project-desc">{project.context}</p>
+        </article>
+
+        <article class="plate case-block">
+          <div class="section-kicker">Desafio</div>
+          <h2 class="case-block-title">Problema técnico</h2>
+          <p class="project-desc">{project.challenge}</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Architecture & Technical Decisions -->
+    <section class="case-section reveal">
+      <div class="section-header" style="margin-bottom: 1.75rem;">
+        <div>
+          <div class="section-kicker">Engenharia</div>
+          <h2 class="section-title">
+            Arquitetura &amp; <em>decisões</em>
+          </h2>
+        </div>
+      </div>
+
+      <div class="arch-grid">
+        {
+          project.architecture.map((item, idx) => (
+            <article class="plate plate--marked arch-card">
+              <span class="arch-step">0{idx + 1}</span>
+              <h3 class="arch-title">{item.title}</h3>
+              <p class="arch-detail">{item.detail}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Deliverables & Learnings -->
+    <section class="case-section reveal">
+      <div class="case-two-col">
+        <article class="plate case-block">
+          <div class="section-kicker">Entregas</div>
+          <h2 class="case-block-title">Destaques implementados</h2>
+          <ul class="project-highlights">
+            {project.highlights.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+
+        <article class="plate case-block">
+          <div class="section-kicker">Aprendizados</div>
+          <h2 class="case-block-title">O que este projeto consolidou</h2>
+          <ul class="project-highlights">
+            {project.learnings.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Live Preview (Click-to-load + Desktop/Mobile toggle) -->
+    <section class="case-section reveal no-print">
+      <CasePreview
+        client:visible
+        title={project.title}
+        index={project.index}
+        liveUrl={project.liveUrl}
+        repoUrl={project.repoUrl}
+        liveDomain={project.liveDomain}
+        previewBg={project.previewBg}
+        stackSummary={project.stackSummary}
+      />
+    </section>
+
+    <!-- Previous / Next Case Study Navigation -->
+    <nav class="case-pager no-print" aria-label="Navegar entre projetos">
+      <a href={`${baseUrl}projetos/${prev.slug}/`} class="plate case-pager-link">
+        <span class="fact-label">← Projeto anterior</span>
+        <span class="case-pager-title">
+          {prev.index} · {prev.shortName}
+        </span>
+      </a>
+
+      <a
+        href={`${baseUrl}projetos/${next.slug}/`}
+        class="plate case-pager-link case-pager-link--next"
+      >
+        <span class="fact-label">Próximo projeto →</span>
+        <span class="case-pager-title">
+          {next.index} · {next.shortName}
+        </span>
+      </a>
+    </nav>
+
+    <footer class="colophon" style="margin-bottom: 3rem;">
+      <span>
+        © {currentYear} {PROFILE.name} · {PROFILE.email} · {PROFILE.githubHandle}
+      </span>
+      <EraColophon client:load />
+    </footer>
+  </main>
+
+  <CommandPalette client:idle baseUrl={baseUrl} />
+</BaseLayout>

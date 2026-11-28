@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EraSwitcher from '../components/EraSwitcher';
+import ObservatoryPlate from '../components/ObservatoryPlate';
+import ProjectShowcase from '../components/ProjectShowcase';
+import SkillsMatrix from '../components/SkillsMatrix';
+import CommandPalette from '../components/CommandPalette';
+import EraColophon from '../components/EraColophon';
+import { PROFILE, PROJECTS, TRAJECTORY } from '../data/portfolio';
+
+const currentYear = new Date().getFullYear();
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout>
+  <!-- Editorial Top Header -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark">
+        <img
+          src={PROFILE.avatar}
+          alt={PROFILE.name}
+          width="38"
+          height="38"
+          class="brand-avatar"
+        />
+        <div>
+          <div class="brand-name">{PROFILE.name}</div>
+          <div class="brand-meta">Sistemas @ Imbera · Fatec Itu</div>
+        </div>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegação principal">
+        <a href="#projetos" data-nav-section="projetos" class="nav-link">Projetos</a>
+        <a href="#trajetoria" data-nav-section="trajetoria" class="nav-link">Trajetória</a>
+        <a href="#competencias" data-nav-section="competencias" class="nav-link">Competências</a>
+        <a href="#contato" data-nav-section="contato" class="nav-link">Contato</a>
+      </nav>
+
+      <EraSwitcher client:load />
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- ================================================================
+         HERO — OBSERVATÓRIO EDITORIAL
+         ================================================================ -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-telemetry">
+            <span class="hero-dot" aria-hidden="true"></span>
+            <span>{PROFILE.heroEyebrow}</span>
+          </div>
+
+          <h1 class="hero-display">
+            Código <em>autoral</em>,<br />
+            Sistemas &amp; <span class="accent-secondary">Precisão.</span>
+          </h1>
+
+          <p class="hero-lead">
+            Sou <strong>{PROFILE.name}</strong>, graduanda em{' '}
+            <strong>{PROFILE.degree} na {PROFILE.college}</strong> e{' '}
+            <strong>{PROFILE.companyRole} na {PROFILE.company}</strong>. Construo aplicações web,
+            bancos relacionais e scripts em Python com foco em clareza técnica e experiência
+            cuidada.
+          </p>
+
+          <div class="hero-actions no-print">
+            <a href="#projetos" class="btn btn-primary">
+              Ver Projetos ({PROJECTS.length})
+            </a>
+            <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer" class="btn btn-outline">
+              GitHub ↗
+            </a>
+            <a href="#contato" class="btn btn-ghost">
+              Contato
+            </a>
+          </div>
+
+          <div class="hero-footnote">
+            <div>
+              <div class="fact-label">Atuação</div>
+              <div class="fact-value">Imbera TI</div>
+              <div class="fact-sub">Área de Sistemas</div>
+            </div>
+            <div>
+              <div class="fact-label">Formação</div>
+              <div class="fact-value">{PROFILE.college}</div>
+              <div class="fact-sub">Gestão de T.I.</div>
+            </div>
+            <div>
+              <div class="fact-label">Stack Principal</div>
+              <div class="fact-value">Python &amp; Web</div>
+              <div class="fact-sub">React · TS · Astro · SQL</div>
+            </div>
+          </div>
+        </div>
+
+        <ObservatoryPlate client:load />
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PROJETOS SELECIONADOS
+         ================================================================ -->
+    <section id="projetos" class="section reveal">
+      <ProjectShowcase client:visible baseUrl={baseUrl} />
+    </section>
+
+    <!-- ================================================================
+         TRAJETÓRIA (IMBERA & FATEC ITU)
+         ================================================================ -->
+    <section id="trajetoria" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Trajetória</div>
+          <h2 class="section-title">
+            Experiência &amp; <em>Formação</em>
+          </h2>
+        </div>
+        <span class="project-date">{PROFILE.coordinates} · {PROFILE.location}</span>
+      </div>
+
+      <div class="plate about-band">
+        <span class="about-band-label">Perfil profissional</span>
+        <p class="about-band-copy">{PROFILE.aboutStatement}</p>
+      </div>
+
+      <div class="trajectory-grid">
+        {
+          TRAJECTORY.map((item) => (
+            <article class="plate plate--marked trajectory-card">
+              <div>
+                <div class="trajectory-top">
+                  <span class="status-pill">{item.status}</span>
+                  <span class="project-date">{item.kind}</span>
+                </div>
+
+                <h3 class="trajectory-role">{item.role}</h3>
+                <div class="trajectory-org">
+                  {item.organization} · {item.location}
+                </div>
+
+                <p class="project-desc">{item.summary}</p>
+
+                <ul class="project-highlights">
+                  {item.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="tag-list">
+                {item.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STACK & COMPETÊNCIAS
+         ================================================================ -->
+    <section id="competencias" class="section reveal">
+      <SkillsMatrix client:visible baseUrl={baseUrl} />
+    </section>
+
+    <!-- ================================================================
+         CONTATO
+         ================================================================ -->
+    <section id="contato" class="section reveal">
+      <div class="plate plate--marked contact-plate">
+        <div class="section-kicker" style="justify-content: center;">
+          Contato
+        </div>
+        <h2 class="contact-display">
+          Vamos <em>conversar</em>
+        </h2>
+        <p class="contact-copy">{PROFILE.availability}.</p>
+
+        <div class="contact-actions no-print">
+          <a href={`mailto:${PROFILE.email}`} class="btn btn-primary btn-email">
+            {PROFILE.email}
+          </a>
+          <button
+            type="button"
+            id="copy-email-btn"
+            data-email={PROFILE.email}
+            class="btn btn-outline"
+          >
+            Copiar e-mail
+          </button>
+          <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer" class="btn btn-outline">
+            GitHub ({PROFILE.githubHandle}) ↗
+          </a>
+        </div>
+
+        <footer class="colophon">
+          <span>
+            © {currentYear} {PROFILE.name} · {PROFILE.email} · {PROFILE.githubHandle}
+          </span>
+          <EraColophon client:load />
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <CommandPalette client:idle baseUrl={baseUrl} />
+
+  <script is:inline>
+    (function () {
+      function bindCopyEmail() {
+        var copyBtn = document.getElementById('copy-email-btn');
+        if (!copyBtn || copyBtn.dataset.bound === 'true') return;
+        copyBtn.dataset.bound = 'true';
+        copyBtn.addEventListener('click', function () {
+          var email = copyBtn.getAttribute('data-email') || '';
+          if (navigator.clipboard && email) {
+            navigator.clipboard.writeText(email).then(function () {
+              var original = copyBtn.textContent;
+              copyBtn.textContent = 'E-mail copiado';
+              setTimeout(function () {
+                copyBtn.textContent = original;
+              }, 2000);
+            });
+          }
+        });
+      }
+
+      function initScrollSpy() {
+        var navLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
+        if (!navLinks.length) return;
+
+        var sections = navLinks
+          .map(function (link) {
+            var id = link.getAttribute('data-nav-section');
+            return id ? document.getElementById(id) : null;
+          })
+          .filter(Boolean);
+
+        if (!sections.length) return;
+
+        function setActive(activeId) {
+          navLinks.forEach(function (link) {
+            var match = link.getAttribute('data-nav-section') === activeId;
+            link.classList.toggle('is-active', match);
+          });
+        }
+
+        function onScroll() {
+          var scrollPos = window.scrollY + 180;
+          var current = '';
+          for (var i = 0; i < sections.length; i++) {
+            var sec = sections[i];
+            if (sec && sec.offsetTop <= scrollPos) {
+              current = sec.id;
+            }
+          }
+          if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+            current = sections[sections.length - 1].id;
+          }
+          setActive(current);
+        }
+
+        if (window.__portfolioScrollSpy) {
+          window.removeEventListener('scroll', window.__portfolioScrollSpy);
+        }
+        window.__portfolioScrollSpy = onScroll;
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+
+      document.addEventListener('astro:page-load', function () {
+        bindCopyEmail();
+        initScrollSpy();
+      });
+    })();
+  </script>
+</BaseLayout>
